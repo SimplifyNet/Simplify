@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.0] - 2026-11-30
+
+### Added
+
+- Configurable startup logging of scheduler job settings, enabled by default
+
+### Dependencies
+
+- Microsoft.Extensions.Configuration bump to 10.0.15
+
 ## [1.8.0] - 2026-08-19
 
 ### Added

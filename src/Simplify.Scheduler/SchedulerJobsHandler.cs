@@ -58,6 +58,11 @@ public abstract class SchedulerJobsHandler : IDisposable
 	public bool ShutdownInProcess { get; private set; }
 
 	/// <summary>
+	/// Gets or sets a value indicating whether job settings are logged when the scheduler starts.
+	/// </summary>
+	public bool LogJobsSettings { get; set; } = true;
+
+	/// <summary>
 	/// Gets the name of the application.
 	/// </summary>
 	/// <value>
@@ -149,6 +154,9 @@ public abstract class SchedulerJobsHandler : IDisposable
 		{
 			foreach (var job in _jobs)
 			{
+				if (LogJobsSettings && job is ICrontabSchedulerJob crontabJob)
+					LogJobSettings(crontabJob);
+
 				job.Start();
 
 				if (job is not ICrontabSchedulerJob)
@@ -163,6 +171,26 @@ public abstract class SchedulerJobsHandler : IDisposable
 		}
 
 		Console.WriteLine("Scheduler jobs started.");
+	}
+
+	private static void LogJobSettings(ICrontabSchedulerJob job)
+	{
+		var settings = job.Settings;
+		var usesCrontabExpression = !string.IsNullOrEmpty(settings.CrontabExpression);
+		var settingDescriptions = new List<string>
+		{
+			usesCrontabExpression
+				? $"CrontabExpression = '{settings.CrontabExpression}'"
+				: $"ProcessingInterval = {settings.ProcessingInterval} seconds"
+		};
+
+		if (!settings.CleanupOnTaskFinish)
+			settingDescriptions.Add("CleanupOnTaskFinish = False");
+
+		if (settings.MaximumParallelTasksCount > 1)
+			settingDescriptions.Add($"MaximumParallelTasksCount = {settings.MaximumParallelTasksCount}");
+
+		Console.WriteLine($"Job '{job.JobClassType.Name}': {string.Join("; ", settingDescriptions)}.");
 	}
 
 	/// <summary>
