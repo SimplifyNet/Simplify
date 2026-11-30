@@ -148,15 +148,17 @@ public abstract class SchedulerJobsHandler : IDisposable
 	/// </summary>
 	protected void StartJobs()
 	{
-		Console.WriteLine("Starting Scheduler jobs...");
+		var jobCount = _jobs.Count;
+
+		SchedulerConsoleLogger.LogStartingJobs(jobCount, LogJobsSettings);
+
+		if (LogJobsSettings)
+			SchedulerConsoleLogger.LogJobsSettings(_jobs);
 
 		try
 		{
 			foreach (var job in _jobs)
 			{
-				if (LogJobsSettings && job is ICrontabSchedulerJob crontabJob)
-					LogJobSettings(crontabJob);
-
 				job.Start();
 
 				if (job is not ICrontabSchedulerJob)
@@ -170,27 +172,7 @@ public abstract class SchedulerJobsHandler : IDisposable
 			throw;
 		}
 
-		Console.WriteLine("Scheduler jobs started.");
-	}
-
-	private static void LogJobSettings(ICrontabSchedulerJob job)
-	{
-		var settings = job.Settings;
-		var usesCrontabExpression = !string.IsNullOrEmpty(settings.CrontabExpression);
-		var settingDescriptions = new List<string>
-		{
-			usesCrontabExpression
-				? $"CrontabExpression = '{settings.CrontabExpression}'"
-				: $"ProcessingInterval = {settings.ProcessingInterval} seconds"
-		};
-
-		if (!settings.CleanupOnTaskFinish)
-			settingDescriptions.Add("CleanupOnTaskFinish = False");
-
-		if (settings.MaximumParallelTasksCount > 1)
-			settingDescriptions.Add($"MaximumParallelTasksCount = {settings.MaximumParallelTasksCount}");
-
-		Console.WriteLine($"Job '{job.JobClassType.Name}': {string.Join("; ", settingDescriptions)}.");
+		SchedulerConsoleLogger.LogJobsStarted();
 	}
 
 	/// <summary>
@@ -198,7 +180,7 @@ public abstract class SchedulerJobsHandler : IDisposable
 	/// </summary>
 	protected void StopJobs()
 	{
-		Console.WriteLine("Scheduler stopping, waiting for jobs to finish...");
+		SchedulerConsoleLogger.LogStoppingJobs();
 
 		ShutdownInProcess = true;
 
@@ -213,7 +195,7 @@ public abstract class SchedulerJobsHandler : IDisposable
 
 		Task.WaitAll(itemsToWait);
 
-		Console.WriteLine("All jobs finished.");
+		SchedulerConsoleLogger.LogJobsFinished();
 	}
 
 	/// <summary>
@@ -289,7 +271,7 @@ public abstract class SchedulerJobsHandler : IDisposable
 		catch (Exception e)
 		{
 			if (!TryRaiseOnExceptionEvent(e))
-				Console.Error.WriteLine($"Unhandled exception in scheduler timer callback: {e}");
+				SchedulerConsoleLogger.LogUnhandledTimerCallback(e);
 		}
 	}
 
@@ -316,7 +298,7 @@ public abstract class SchedulerJobsHandler : IDisposable
 		catch (Exception e)
 		{
 			if (!TryRaiseOnExceptionEvent(e))
-				Console.Error.WriteLine($"Unhandled exception in scheduler timer callback: {e}");
+				SchedulerConsoleLogger.LogUnhandledTimerCallback(e);
 		}
 	}
 
@@ -336,7 +318,7 @@ public abstract class SchedulerJobsHandler : IDisposable
 		catch (Exception e)
 		{
 			if (!TryRaiseOnExceptionEvent(e))
-				Console.Error.WriteLine($"Unhandled exception in scheduler job '{job.JobClassType.Name}': {e}");
+				SchedulerConsoleLogger.LogUnhandledSchedulerJobException(job.JobClassType.Name, e);
 		}
 		finally
 		{
@@ -390,7 +372,7 @@ public abstract class SchedulerJobsHandler : IDisposable
 			RemoveAndDisposeBasicJob(job);
 
 			if (!TryRaiseOnExceptionEvent(t.Exception!.GetBaseException()))
-				Console.Error.WriteLine($"Unhandled exception in basic scheduler job '{job.JobClassType.Name}': {t.Exception!.GetBaseException()}");
+				SchedulerConsoleLogger.LogUnhandledBasicJobException(job.JobClassType.Name, t.Exception!.GetBaseException());
 		}, TaskContinuationOptions.OnlyOnFaulted);
 	}
 

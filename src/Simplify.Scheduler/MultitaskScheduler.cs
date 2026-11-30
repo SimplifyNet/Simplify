@@ -124,7 +124,7 @@ public class MultitaskScheduler : SchedulerJobsHandler
 	{
 		StartJobs();
 
-		Console.WriteLine("Scheduler started. Press Ctrl + C to shut down.");
+		SchedulerConsoleLogger.LogSchedulerStarted();
 
 		_closing.WaitOne();
 	}

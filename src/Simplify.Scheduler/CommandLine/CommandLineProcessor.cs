@@ -26,7 +26,7 @@ public class CommandLineProcessor : ICommandLineProcessor
 				return ProcessCommandLineResult.SkipSchedulerStart;
 		}
 
-		Console.WriteLine($"Undefined scheduler parameters: '{string.Concat(args)}'");
+		SchedulerConsoleLogger.LogUndefinedCommandLineParameters(args);
 
 		return ProcessCommandLineResult.UndefinedParameters;
 	}
