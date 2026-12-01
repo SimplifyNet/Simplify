@@ -29,5 +29,6 @@
 	],
 	"dotrush.roslyn.projectOrSolutionFiles": [
 		"./src/Simplify.NetCore.slnx"
-	]
+	],
+	"dotnet.defaultSolution": "src/Simplify.NetCore.slnx"
 }

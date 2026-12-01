@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Reflection;
 using NUnit.Framework;
 
@@ -11,14 +12,14 @@ public class TemplateBuilderFileNotFoundTests
 
 	private static readonly object[] TestCases =
 	[
-		(TestDelegate) (() => TemplateBuilder.FromFile(FilePath)),
-		(TestDelegate) (() => TemplateBuilder.FromLocalFile(FilePath)),
-		(TestDelegate) (() => TemplateBuilder.FromAssembly(FilePath, Assembly.GetExecutingAssembly())),
-		(TestDelegate) (() => TemplateBuilder.FromCurrentAssembly(FilePath))
+		(Action) (() => TemplateBuilder.FromFile(FilePath)),
+		(Action) (() => TemplateBuilder.FromLocalFile(FilePath)),
+		(Action) (() => TemplateBuilder.FromAssembly(FilePath, Assembly.GetExecutingAssembly())),
+		(Action) (() => TemplateBuilder.FromCurrentAssembly(FilePath))
 	];
 
 	[TestCaseSource(nameof(TestCases))]
-	public void FileNotExist_FileNotFoundException(TestDelegate templateBuilder)
+	public void FileNotExist_FileNotFoundException(Action templateBuilder)
 	{
 		// Act
 		var ex = Assert.Throws<FileNotFoundException>(templateBuilder);

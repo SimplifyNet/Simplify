@@ -43,6 +43,15 @@
 			"env": {
 				"ASPNETCORE_ENVIRONMENT": "Development"
 			}
+		},
+		{
+			"name": "Simplify.Mail.TestConsoleApp Launch",
+			"type": "coreclr",
+			"request": "launch",
+			"preLaunchTask": "Build Simplify.Mail.TestConsoleApp",
+			"program": "${workspaceFolder}/src/Simplify.Mail.TestConsoleApp/bin/Debug/net10.0/Simplify.Mail.TestConsoleApp.dll",
+			"cwd": "${workspaceFolder}/src/Simplify.Mail.TestConsoleApp/bin/Debug/net10.0/",
+			"internalConsoleOptions": "openOnSessionStart"
 		}
 	]
 }
