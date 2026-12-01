@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.4.0] - 2026-12-01
+
+### Changed
+
+- Internal `SmtpClient` send calls migrated to MailKit 5 `SendRequest` API
+
+### Dependencies
+
+- MailKit bump to 5.0
+- Microsoft.Extensions.Configuration bump to 10.0.15
+
 ## [2.3.0] - 2026-07-20
 
 ### Added

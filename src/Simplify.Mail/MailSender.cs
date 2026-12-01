@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
@@ -104,7 +105,7 @@ public class MailSender : IMailSender, IDisposable
 		try
 		{
 			Connect(client);
-			client.Send(mimeMessage);
+			client.Send(new SendRequest(mimeMessage));
 		}
 		finally
 		{
@@ -130,7 +131,7 @@ public class MailSender : IMailSender, IDisposable
 		try
 		{
 			await ConnectAsync(client, cancellationToken);
-			await client.SendAsync(mimeMessage, cancellationToken);
+			await client.SendAsync(new SendRequest(mimeMessage), cancellationToken);
 		}
 		finally
 		{
@@ -177,7 +178,7 @@ public class MailSender : IMailSender, IDisposable
 		try
 		{
 			Connect(client);
-			client.Send(message);
+			client.Send(new SendRequest(message));
 		}
 		finally
 		{
@@ -208,7 +209,7 @@ public class MailSender : IMailSender, IDisposable
 		try
 		{
 			await ConnectAsync(client, cancellationToken);
-			await client.SendAsync(message, cancellationToken);
+			await client.SendAsync(new SendRequest(message), cancellationToken);
 		}
 		finally
 		{
@@ -268,7 +269,7 @@ public class MailSender : IMailSender, IDisposable
 		try
 		{
 			Connect(client);
-			client.Send(message);
+			client.Send(new SendRequest(message));
 		}
 		finally
 		{
@@ -303,7 +304,7 @@ public class MailSender : IMailSender, IDisposable
 		try
 		{
 			await ConnectAsync(client, cancellationToken);
-			await client.SendAsync(message, cancellationToken);
+			await client.SendAsync(new SendRequest(message), cancellationToken);
 		}
 		finally
 		{
@@ -367,7 +368,7 @@ public class MailSender : IMailSender, IDisposable
 		try
 		{
 			Connect(client);
-			client.Send(message);
+			client.Send(new SendRequest(message));
 		}
 		finally
 		{
@@ -403,7 +404,7 @@ public class MailSender : IMailSender, IDisposable
 		try
 		{
 			await ConnectAsync(client, cancellationToken);
-			await client.SendAsync(message, cancellationToken);
+			await client.SendAsync(new SendRequest(message), cancellationToken);
 		}
 		finally
 		{
@@ -470,7 +471,7 @@ public class MailSender : IMailSender, IDisposable
 			foreach (var item in addresses)
 			{
 				using var message = CreateMimeMessage(fromMailAddress, subject, body, to: item, attachments: attachments);
-				client.Send(message);
+				client.Send(new SendRequest(message));
 			}
 		}
 		finally
@@ -508,7 +509,7 @@ public class MailSender : IMailSender, IDisposable
 			foreach (var item in addresses)
 			{
 				using var message = CreateMimeMessage(fromMailAddress, subject, body, to: item, attachments: attachments);
-				await client.SendAsync(message, cancellationToken);
+				await client.SendAsync(new SendRequest(message), cancellationToken);
 			}
 		}
 		finally
